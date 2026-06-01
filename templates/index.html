@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}MIRA - Dashboard{% endblock %}
+
+{% block content %}
+<!-- Dashboard Stats -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-icon blue"><i class="bi bi-people"></i></div>
+            <div>
+                <div class="stat-value">{{ total_patients }}</div>
+                <div class="stat-label">Total Patients</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-icon green"><i class="bi bi-calendar-check"></i></div>
+            <div>
+                <div class="stat-value">{{ added_today }}</div>
+                <div class="stat-label">Added Today</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-icon amber"><i class="bi bi-robot"></i></div>
+            <div>
+                <div class="stat-value">{{ ai_predictions }}</div>
+                <div class="stat-label">AI Predictions</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Patient Records -->
+<div class="card">
+    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <h6 class="mb-0"><i class="bi bi-table me-2"></i>Patient Records</h6>
+        <div class="d-flex gap-2 align-items-center">
+            <form action="/" method="GET" class="search-bar mb-0">
+                <i class="bi bi-search"></i>
+                <input type="text" name="search" class="form-control form-control-sm"
+                       placeholder="Search name or email..."
+                       value="{{ search_query }}" style="width: 220px;">
+            </form>
+            {% if search_query %}
+                <a href="/" class="btn btn-sm btn-outline-secondary">Clear</a>
+            {% endif %}
+            <a href="/add" class="btn btn-sm btn-mira">
+                <i class="bi bi-plus-lg me-1"></i>Add Patient
+            </a>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        {% if patients %}
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Patient Name</th>
+                        <th>DOB</th>
+                        <th>Email</th>
+                        <th>Glucose</th>
+                        <th>Hb</th>
+                        <th>Chol</th>
+                        <th>AI Remarks</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in patients %}
+                    <tr>
+                        <td class="text-muted">{{ loop.index }}</td>
+                        <td><strong>{{ p.full_name }}</strong></td>
+                        <td>{{ p.date_of_birth }}</td>
+                        <td><small>{{ p.email }}</small></td>
+                        <td>
+                            {% if p.glucose < 70 or p.glucose > 125 %}
+                                <span class="badge badge-danger">{{ p.glucose }}</span>
+                            {% elif p.glucose > 99 %}
+                                <span class="badge badge-warning">{{ p.glucose }}</span>
+                            {% else %}
+                                <span class="badge badge-normal">{{ p.glucose }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if p.haemoglobin < 12 or p.haemoglobin > 17.5 %}
+                                <span class="badge badge-danger">{{ p.haemoglobin }}</span>
+                            {% else %}
+                                <span class="badge badge-normal">{{ p.haemoglobin }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if p.cholesterol >= 240 %}
+                                <span class="badge badge-danger">{{ p.cholesterol }}</span>
+                            {% elif p.cholesterol >= 200 %}
+                                <span class="badge badge-warning">{{ p.cholesterol }}</span>
+                            {% else %}
+                                <span class="badge badge-normal">{{ p.cholesterol }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <small style="max-width:180px; display:inline-block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                                {{ p.remarks[:80] }}
+                            </small>
+                        </td>
+                        <td class="text-center text-nowrap">
+                            <a href="/view/{{ p.id }}" class="btn btn-sm btn-outline-info" title="View">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a href="/edit/{{ p.id }}" class="btn btn-sm btn-outline-warning" title="Edit">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a href="/delete/{{ p.id }}" class="btn btn-sm btn-outline-danger" title="Delete">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-inbox" style="font-size: 2.5rem; color: var(--mira-muted);"></i>
+            {% if search_query %}
+                <p class="mt-2" style="color: var(--mira-muted);">No patients matching "<strong>{{ search_query }}</strong>".</p>
+            {% else %}
+                <p class="mt-2" style="color: var(--mira-muted);">No patient records yet. Click <strong>Add Patient</strong> to get started.</p>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
